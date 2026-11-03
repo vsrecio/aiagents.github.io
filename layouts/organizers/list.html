@@ -53,9 +53,11 @@
                     <a
                         class="btn-cfp-primary"
                         href="{{ $registerUrl }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
                     >
                         <span>{{ if $isEn }}Register for the event{{ else }}Regístrate gratis al evento{{ end }}</span>
-                        <span class="btn-cfp-primary__arrow" aria-hidden="true">→</span>
+                        <span class="btn-cfp-primary__arrow" aria-hidden="true">↗</span>
                     </a>
                     {{- with $event.statusBadge }}
                         <span class="status-badge">

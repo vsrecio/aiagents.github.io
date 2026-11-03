@@ -86,13 +86,16 @@
                     </span>
                 </div>
 
+                {{- $registerUrl := or $event.callToAction.other.url "#" }}
                 <div class="hero-cta">
                     <a
-                        class="btn-cfp-primary scrollto"
-                        href="#schedule-section"
+                        class="btn-cfp-primary"
+                        href="{{ $registerUrl }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
                     >
-                        <span>{{ if $isEn }}Explore both tracks{{ else }}Explorar ambos tracks{{ end }}</span>
-                        <span class="btn-cfp-primary__arrow" aria-hidden="true">↓</span>
+                        <span>{{ if $isEn }}Register for the event{{ else }}Regístrate gratis al evento{{ end }}</span>
+                        <span class="btn-cfp-primary__arrow" aria-hidden="true">↗</span>
                     </a>
                     <a class="status-badge status-badge--link" href="{{ $speakersPageUrl }}">
                         <span class="status-badge__dot" aria-hidden="true"></span>
