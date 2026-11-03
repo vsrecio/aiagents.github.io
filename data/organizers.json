@@ -49,5 +49,22 @@
                 "url": "https://www.linkedin.com/in/ppiova/"
             }
         ]
+    },
+    {
+        "id": "fabrizio-sgura",
+        "name": "Fabrizio Sgura",
+        "roleEs": "Organizer",
+        "roleEn": "Organizer",
+        "taglineEs": "Docker Captain 🐳 | CNCF Ambassador 🌐 | Golden Kubestronaut 🚀 | Chief Engineer · Distributed Architecture",
+        "taglineEn": "Docker Captain 🐳 | CNCF Ambassador 🌐 | Golden Kubestronaut 🚀 | Chief Engineer · Distributed Architecture",
+        "image": "https://github.com/xiloss.png",
+        "hidden": false,
+        "socials": [
+            {
+                "type": "linkedin",
+                "label": "LinkedIn",
+                "url": "https://www.linkedin.com/in/fabrizio-sgura/"
+            }
+        ]
     }
 ]
