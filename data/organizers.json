@@ -66,5 +66,22 @@
                 "url": "https://www.linkedin.com/in/fabrizio-sgura/"
             }
         ]
+    },
+    {
+        "id": "yhary-arias",
+        "name": "Yhary Arias",
+        "roleEs": "Organizer",
+        "roleEn": "Organizer",
+        "taglineEs": "Docker Captain 🐳 | AI & MLOps Engineer 🤖 | Google WTM Ambassador ✨",
+        "taglineEn": "Docker Captain 🐳 | AI & MLOps Engineer 🤖 | Google WTM Ambassador ✨",
+        "image": "https://github.com/yharyarias.png",
+        "hidden": false,
+        "socials": [
+            {
+                "type": "linkedin",
+                "label": "LinkedIn",
+                "url": "https://www.linkedin.com/in/yharyarias/"
+            }
+        ]
     }
 ]
