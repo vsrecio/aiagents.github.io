@@ -83,5 +83,22 @@
                 "url": "https://www.linkedin.com/in/yharyarias/"
             }
         ]
+    },
+    {
+        "id": "gerardo-falcon",
+        "name": "Gerardo López Falcón",
+        "roleEs": "Organizer",
+        "roleEn": "Organizer",
+        "taglineEs": "Docker Captain 🐳 | CNCF Ambassador 🌐 | Kubestronaut 🚀 | GDE in Cloud & Cloud AI ☁️",
+        "taglineEn": "Docker Captain 🐳 | CNCF Ambassador 🌐 | Kubestronaut 🚀 | GDE in Cloud & Cloud AI ☁️",
+        "image": "https://github.com/falconcr.png",
+        "hidden": false,
+        "socials": [
+            {
+                "type": "linkedin",
+                "label": "LinkedIn",
+                "url": "https://www.linkedin.com/in/gerardo-falcon/"
+            }
+        ]
     }
 ]

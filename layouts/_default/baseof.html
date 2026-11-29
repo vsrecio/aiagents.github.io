@@ -144,15 +144,16 @@
                                     >EN</a>
                                 </div>
 
-                                {{- $cfpUrl := .Site.Params.themes.event.callToActionSecondary.url }}
+                                {{- $registerUrl := or .Site.Params.themes.event.callToAction.other.url "#" }}
                                 <a
                                     class="navbar-cta-btn"
-                                    href="{{ or $cfpUrl "#cfp-section" }}"
-                                    {{ if $cfpUrl }}target="_blank" rel="noopener noreferrer"{{ end }}
+                                    href="{{ $registerUrl }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                 >
                                     <span class="navbar-cta-btn__dot" aria-hidden="true"></span>
-                                    <span>Call for Speakers</span>
-                                    {{ if $cfpUrl }}<span aria-hidden="true">↗</span>{{ end }}
+                                    <span>{{ if $isEn }}Register Free{{ else }}Regístrate gratis{{ end }}</span>
+                                    <span aria-hidden="true">↗</span>
                                 </a>
                             </div>
                         </div>

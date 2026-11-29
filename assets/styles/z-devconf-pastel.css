@@ -280,40 +280,41 @@ li {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    padding: 0.58rem 1.15rem;
-    background-color: var(--color-ink);
-    color: var(--color-on-dark);
-    border: 1px solid var(--color-ink);
+    padding: 0.58rem 1.25rem;
+    background-color: var(--color-primary);
+    color: var(--color-ink);
+    border: 1px solid var(--color-primary);
     border-radius: var(--radius-pill);
     font-family: var(--font-body);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.88rem;
+    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
     box-shadow: var(--shadow-sm);
-    transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
 .navbar-cta-btn__dot {
     width: 0.45rem;
     height: 0.45rem;
     border-radius: var(--radius-pill);
-    background-color: var(--color-primary);
+    background-color: var(--color-ink);
     display: inline-block;
     flex-shrink: 0;
 }
 
 .navbar-cta-btn:hover,
 .navbar-cta-btn:focus-visible {
-    background-color: var(--color-primary);
-    color: var(--color-ink);
-    border-color: var(--color-primary);
+    background-color: var(--color-ink);
+    color: var(--color-on-dark);
+    border-color: var(--color-ink);
+    transform: translateY(-1px);
     outline: none;
 }
 
 .navbar-cta-btn:hover .navbar-cta-btn__dot,
 .navbar-cta-btn:focus-visible .navbar-cta-btn__dot {
-    background-color: var(--color-ink);
+    background-color: var(--color-primary);
 }
 
 .navbar-toggler {
