@@ -120,8 +120,8 @@ params:
             shortTitle: AI Agents Day
             startDate: 2026-12-04
             endDate: 2026-12-04
-            timeZone: America/Santo_Domingo
-            timeZoneLabel: UTC-4 (AST)
+            timeZone: America/Mexico_City
+            timeZoneLabel: México / CR (UTC-6)
             sessionLanguages:
                 '1379032': es # Héctor Uriel Pérez Rojas
                 '1379808': es # Diana Todea

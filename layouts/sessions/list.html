@@ -4,8 +4,8 @@
     {{- $dateLabel := or $event.dateLabel (cond $isEn "Friday, December 4, 2026" "Viernes 4 de Diciembre de 2026") }}
     {{- $locationLabel := or $event.location "100% Online" }}
     {{- $freeLabel := or $event.freeLabel (cond $isEn "100% Free · LATAM Tech Communities" "100% Gratis · Comunidades Tech LATAM") }}
-    {{- $eventTz := or $event.timeZone "America/Santo_Domingo" }}
-    {{- $eventTzLabel := or $event.timeZoneLabel "UTC-4 (AST)" }}
+    {{- $eventTz := or $event.timeZone "America/Mexico_City" }}
+    {{- $eventTzLabel := or $event.timeZoneLabel "México / CR (UTC-6)" }}
     {{- $speakersPageUrl := cond $isEn ("en/speakers/" | relURL) ("speakers/" | relURL) }}
 
     {{- $sessionize := partial "sessionize-api/view-all.html" (dict "sessionizeId" $event.sessionizeId) }}
@@ -57,11 +57,21 @@
     {{- end }}
 
     {{- $timeWindow := "" }}
+    {{- $timeWindowMx := "" }}
+    {{- $timeWindowCo := "" }}
+    {{- $timeWindowAr := "" }}
     {{- if gt (len $scheduledSessions) 0 }}
         {{- $first := index $scheduledSessions 0 }}
         {{- $last := index $scheduledSessions (sub (len $scheduledSessions) 1) }}
         {{- if and $first.startsAt $last.endsAt }}
-            {{- $timeWindow = printf "%s – %s (%s)" (($first.startsAt | time.AsTime).Format "15:04") (($last.endsAt | time.AsTime).Format "15:04") $eventTzLabel }}
+            {{- $fStart := $first.startsAt | time.AsTime }}
+            {{- $lEnd := $last.endsAt | time.AsTime }}
+            {{- $oneHour := time.ParseDuration "1h" }}
+            {{- $threeHours := time.ParseDuration "3h" }}
+            {{- $timeWindowMx = printf "%s – %s" ($fStart.Format "3:04 PM") ($lEnd.Format "3:04 PM") }}
+            {{- $timeWindowCo = printf "%s – %s" (($fStart.Add $oneHour).Format "3:04 PM") (($lEnd.Add $oneHour).Format "3:04 PM") }}
+            {{- $timeWindowAr = printf "%s – %s" (($fStart.Add $threeHours).Format "3:04 PM") (($lEnd.Add $threeHours).Format "3:04 PM") }}
+            {{- $timeWindow = printf "%s – %s (%s)" ($fStart.Format "15:04") ($lEnd.Format "15:04") $eventTzLabel }}
         {{- end }}
     {{- end }}
 
@@ -178,11 +188,46 @@
                         </button>
                     </div>
 
+                    {{- if ne $timeWindowMx "" }}
+                        <div class="schedule-country-times" role="region" aria-label="{{ if $isEn }}Event start times by country{{ else }}Horarios del evento por país{{ end }}">
+                            <div class="country-time-pill country-time-pill--mx">
+                                <span class="country-time-pill__flag" aria-hidden="true">🇲🇽</span>
+                                <span class="country-time-pill__name">{{ if $isEn }}Mexico{{ else }}México{{ end }}</span>
+                                <span class="country-time-pill__hours">{{ $timeWindowMx }}</span>
+                                <span class="country-time-pill__tz">UTC-6</span>
+                            </div>
+                            <div class="country-time-pill country-time-pill--cr">
+                                <span class="country-time-pill__flag" aria-hidden="true">🇨🇷</span>
+                                <span class="country-time-pill__name">Costa Rica</span>
+                                <span class="country-time-pill__hours">{{ $timeWindowMx }}</span>
+                                <span class="country-time-pill__tz">UTC-6</span>
+                            </div>
+                            <div class="country-time-pill country-time-pill--co">
+                                <span class="country-time-pill__flag" aria-hidden="true">🇨🇴</span>
+                                <span class="country-time-pill__name">Colombia</span>
+                                <span class="country-time-pill__hours">{{ $timeWindowCo }}</span>
+                                <span class="country-time-pill__tz">UTC-5</span>
+                            </div>
+                            <div class="country-time-pill country-time-pill--pa">
+                                <span class="country-time-pill__flag" aria-hidden="true">🇵🇦</span>
+                                <span class="country-time-pill__name">{{ if $isEn }}Panama{{ else }}Panamá{{ end }}</span>
+                                <span class="country-time-pill__hours">{{ $timeWindowCo }}</span>
+                                <span class="country-time-pill__tz">UTC-5</span>
+                            </div>
+                            <div class="country-time-pill country-time-pill--ar">
+                                <span class="country-time-pill__flag" aria-hidden="true">🇦🇷</span>
+                                <span class="country-time-pill__name">Argentina</span>
+                                <span class="country-time-pill__hours">{{ $timeWindowAr }}</span>
+                                <span class="country-time-pill__tz">UTC-3</span>
+                            </div>
+                        </div>
+                    {{- end }}
+
                     <p class="schedule-tz-note" data-tz-banner>
                         {{- if $isEn }}
-                            Event time zone: <strong>{{ $eventTzLabel }}</strong>
+                            Base schedule: <strong>{{ $eventTzLabel }}</strong>
                         {{- else }}
-                            Zona horaria oficial: <strong>{{ $eventTzLabel }}</strong>
+                            Horario base: <strong>{{ $eventTzLabel }}</strong>
                         {{- end }}
                     </p>
                 </div>
@@ -190,6 +235,8 @@
                 <!-- Chronological Timeline -->
                 <div class="schedule-tab-content" role="list">
                     {{- $totalSessions := len $approvedSessions }}
+                    {{- $oneHour := time.ParseDuration "1h" }}
+                    {{- $threeHours := time.ParseDuration "3h" }}
                     {{- range $idx, $sess := $approvedSessions }}
                         {{- $lang := partial "session-track.html" (dict "session" $sess "roomsById" $roomsById "categoriesById" $categoriesById) }}
                         {{- $isLast := eq (add $idx 1) $totalSessions }}
@@ -203,10 +250,23 @@
                                 {{- if and $sess.startsAt $sess.endsAt }}
                                     {{- $startTime := $sess.startsAt | time.AsTime }}
                                     {{- $endTime := $sess.endsAt | time.AsTime }}
+                                    {{- $startCo := $startTime.Add $oneHour }}
+                                    {{- $endCo := $endTime.Add $oneHour }}
+                                    {{- $startAr := $startTime.Add $threeHours }}
+                                    {{- $endAr := $endTime.Add $threeHours }}
                                     <div class="time" data-start="{{ $sess.startsAt }}" data-end="{{ $sess.endsAt }}">
+                                        <span class="time-zone-code">🇲🇽 🇨🇷</span>
                                         <time datetime="{{ $sess.startsAt }}">{{ $startTime.Format "15:04" }}</time>
                                         –
                                         <time datetime="{{ $sess.endsAt }}">{{ $endTime.Format "15:04" }}</time>
+                                    </div>
+                                    <div class="schedule-country-slot">
+                                        <span class="time-zone-code">🇨🇴 🇵🇦</span>
+                                        <span>{{ $startCo.Format "15:04" }} – {{ $endCo.Format "15:04" }}</span>
+                                    </div>
+                                    <div class="schedule-country-slot schedule-country-slot--ar">
+                                        <span class="time-zone-code">🇦🇷</span>
+                                        <span>{{ $startAr.Format "15:04" }} – {{ $endAr.Format "15:04" }}</span>
                                     </div>
                                     <div class="schedule-local-time" data-local-time hidden></div>
                                 {{- else }}
@@ -330,12 +390,13 @@
                         }
 
                         // 2. Local time-zone conversion using Temporal.ZonedDateTime (with polyfill fallback)
-                        const eventTz = section.dataset.eventTz || 'America/Santo_Domingo';
+                        const eventTz = section.dataset.eventTz || 'America/Mexico_City';
                         const locale = section.dataset.locale || 'es-419';
                         const localPrefix = section.dataset.localPrefix || 'Tu hora:';
                         const viewerTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                        const shownZones = ['America/Mexico_City', 'America/Costa_Rica', 'America/Bogota', 'America/Panama', 'America/Argentina/Buenos_Aires'];
 
-                        if (!viewerTz || viewerTz === eventTz) return;
+                        if (!viewerTz || shownZones.includes(viewerTz)) return;
 
                         function renderLocalTimes() {
                             const fmtOpts = { hour: '2-digit', minute: '2-digit', hour12: false };

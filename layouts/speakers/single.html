@@ -135,8 +135,12 @@
                                     <div class="speaker-assigned-talk">
                                         <div class="speaker-assigned-talk__meta">
                                             {{- if and $sess.startsAt $sess.endsAt }}
+                                                {{- $spStart := $sess.startsAt | time.AsTime }}
+                                                {{- $spEnd := $sess.endsAt | time.AsTime }}
+                                                {{- $oneHr := time.ParseDuration "1h" }}
+                                                {{- $threeHrs := time.ParseDuration "3h" }}
                                                 <span class="slot-tag slot-tag--orange">
-                                                    {{ ($sess.startsAt | time.AsTime).Format "15:04" }} – {{ ($sess.endsAt | time.AsTime).Format "15:04" }} · {{ $dateLabel }}
+                                                    🇲🇽 🇨🇷 {{ $spStart.Format "15:04" }} – {{ $spEnd.Format "15:04" }} · 🇨🇴 🇵🇦 {{ ($spStart.Add $oneHr).Format "15:04" }} – {{ ($spEnd.Add $oneHr).Format "15:04" }} · 🇦🇷 {{ ($spStart.Add $threeHrs).Format "15:04" }} – {{ ($spEnd.Add $threeHrs).Format "15:04" }} · {{ $dateLabel }}
                                                 </span>
                                             {{- else }}
                                                 <span class="slot-tag slot-tag--orange">{{ $dateLabel }}</span>
