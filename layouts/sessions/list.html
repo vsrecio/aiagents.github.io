@@ -59,6 +59,7 @@
     {{- $timeWindow := "" }}
     {{- $timeWindowMx := "" }}
     {{- $timeWindowCo := "" }}
+    {{- $timeWindowDo := "" }}
     {{- $timeWindowAr := "" }}
     {{- if gt (len $scheduledSessions) 0 }}
         {{- $first := index $scheduledSessions 0 }}
@@ -67,9 +68,11 @@
             {{- $fStart := $first.startsAt | time.AsTime }}
             {{- $lEnd := $last.endsAt | time.AsTime }}
             {{- $oneHour := time.ParseDuration "1h" }}
+            {{- $twoHours := time.ParseDuration "2h" }}
             {{- $threeHours := time.ParseDuration "3h" }}
             {{- $timeWindowMx = printf "%s – %s" ($fStart.Format "3:04 PM") ($lEnd.Format "3:04 PM") }}
             {{- $timeWindowCo = printf "%s – %s" (($fStart.Add $oneHour).Format "3:04 PM") (($lEnd.Add $oneHour).Format "3:04 PM") }}
+            {{- $timeWindowDo = printf "%s – %s" (($fStart.Add $twoHours).Format "3:04 PM") (($lEnd.Add $twoHours).Format "3:04 PM") }}
             {{- $timeWindowAr = printf "%s – %s" (($fStart.Add $threeHours).Format "3:04 PM") (($lEnd.Add $threeHours).Format "3:04 PM") }}
             {{- $timeWindow = printf "%s – %s (%s)" ($fStart.Format "15:04") ($lEnd.Format "15:04") $eventTzLabel }}
         {{- end }}
@@ -214,6 +217,12 @@
                                 <span class="country-time-pill__hours">{{ $timeWindowCo }}</span>
                                 <span class="country-time-pill__tz">UTC-5</span>
                             </div>
+                            <div class="country-time-pill country-time-pill--do">
+                                <span class="country-time-pill__flag" aria-hidden="true">🇩🇴</span>
+                                <span class="country-time-pill__name">{{ if $isEn }}Dominican Rep.{{ else }}Rep. Dominicana{{ end }}</span>
+                                <span class="country-time-pill__hours">{{ $timeWindowDo }}</span>
+                                <span class="country-time-pill__tz">UTC-4</span>
+                            </div>
                             <div class="country-time-pill country-time-pill--ar">
                                 <span class="country-time-pill__flag" aria-hidden="true">🇦🇷</span>
                                 <span class="country-time-pill__name">Argentina</span>
@@ -236,6 +245,7 @@
                 <div class="schedule-tab-content" role="list">
                     {{- $totalSessions := len $approvedSessions }}
                     {{- $oneHour := time.ParseDuration "1h" }}
+                    {{- $twoHours := time.ParseDuration "2h" }}
                     {{- $threeHours := time.ParseDuration "3h" }}
                     {{- range $idx, $sess := $approvedSessions }}
                         {{- $lang := partial "session-track.html" (dict "session" $sess "roomsById" $roomsById "categoriesById" $categoriesById) }}
@@ -252,6 +262,8 @@
                                     {{- $endTime := $sess.endsAt | time.AsTime }}
                                     {{- $startCo := $startTime.Add $oneHour }}
                                     {{- $endCo := $endTime.Add $oneHour }}
+                                    {{- $startDo := $startTime.Add $twoHours }}
+                                    {{- $endDo := $endTime.Add $twoHours }}
                                     {{- $startAr := $startTime.Add $threeHours }}
                                     {{- $endAr := $endTime.Add $threeHours }}
                                     <div class="time" data-start="{{ $sess.startsAt }}" data-end="{{ $sess.endsAt }}">
@@ -263,6 +275,10 @@
                                     <div class="schedule-country-slot">
                                         <span class="time-zone-code">🇨🇴 🇵🇦</span>
                                         <span>{{ $startCo.Format "15:04" }} – {{ $endCo.Format "15:04" }}</span>
+                                    </div>
+                                    <div class="schedule-country-slot schedule-country-slot--do">
+                                        <span class="time-zone-code">🇩🇴</span>
+                                        <span>{{ $startDo.Format "15:04" }} – {{ $endDo.Format "15:04" }}</span>
                                     </div>
                                     <div class="schedule-country-slot schedule-country-slot--ar">
                                         <span class="time-zone-code">🇦🇷</span>
@@ -394,7 +410,7 @@
                         const locale = section.dataset.locale || 'es-419';
                         const localPrefix = section.dataset.localPrefix || 'Tu hora:';
                         const viewerTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-                        const shownZones = ['America/Mexico_City', 'America/Costa_Rica', 'America/Bogota', 'America/Panama', 'America/Argentina/Buenos_Aires'];
+                        const shownZones = ['America/Mexico_City', 'America/Costa_Rica', 'America/Bogota', 'America/Panama', 'America/Santo_Domingo', 'America/Argentina/Buenos_Aires'];
 
                         if (!viewerTz || shownZones.includes(viewerTz)) return;
 

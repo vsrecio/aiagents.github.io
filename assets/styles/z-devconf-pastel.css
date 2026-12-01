@@ -2074,6 +2074,10 @@ li {
     .tracks-board {
         grid-template-columns: 1fr;
     }
+
+    .schedule-country-times {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 .schedule-tab-content {
@@ -2090,10 +2094,10 @@ li {
 
 .schedule-country-times {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.75rem;
     width: 100%;
-    max-width: 64rem;
+    max-width: 72rem;
 }
 
 .country-time-pill {
@@ -2101,7 +2105,7 @@ li {
     flex-direction: column;
     align-items: center;
     gap: 0.18rem;
-    padding: 0.75rem 0.9rem;
+    padding: 0.75rem 0.75rem;
     border-radius: var(--radius-lg);
     background-color: var(--color-on-dark);
     color: var(--color-ink);
@@ -2118,6 +2122,10 @@ li {
 .country-time-pill--co,
 .country-time-pill--pa {
     border-top: 3px solid var(--color-secondary);
+}
+
+.country-time-pill--do {
+    border-top: 3px solid var(--color-primary);
 }
 
 .country-time-pill--ar {
@@ -2239,6 +2247,10 @@ li {
     font-size: 0.8rem;
     color: var(--color-secondary);
     white-space: nowrap;
+}
+
+.schedule-country-slot--do {
+    color: var(--color-primary);
 }
 
 .schedule-country-slot--ar {
