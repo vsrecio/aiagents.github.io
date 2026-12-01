@@ -142,12 +142,14 @@
                                                 <span class="slot-tag slot-tag--orange">{{ $dateLabel }}</span>
                                             {{- end }}
                                             {{- if eq $tr "es" }}
-                                                <span class="slot-tag slot-tag--ink">Track 01 · Español</span>
+                                                <span class="slot-tag slot-tag--orange">Español</span>
                                             {{- else }}
-                                                <span class="slot-tag slot-tag--blue">Track 02 · English</span>
+                                                <span class="slot-tag slot-tag--blue">English</span>
                                             {{- end }}
-                                            {{- with index $roomsById (string $sess.roomId) }}
-                                                <span class="slot-tag slot-tag--blue">{{ . }}</span>
+                                            {{- if gt (len (or $sessionize.rooms (slice))) 1 }}
+                                                {{- with index $roomsById (string $sess.roomId) }}
+                                                    <span class="slot-tag slot-tag--ink">{{ . }}</span>
+                                                {{- end }}
                                             {{- end }}
                                             {{- range $cid := (or $sess.categoryItems (slice)) }}
                                                 {{- with index $categoriesById (string $cid) }}

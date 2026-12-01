@@ -4,13 +4,15 @@
     {{- $dateLabel := or $event.dateLabel (cond $isEn "Friday, December 4, 2026" "Viernes 4 de Diciembre de 2026") }}
     {{- $locationLabel := or $event.location "100% Online" }}
     {{- $freeLabel := or $event.freeLabel (cond $isEn "100% Free · LATAM Tech Communities" "100% Gratis · Comunidades Tech LATAM") }}
-    {{- $cfpUrl := $event.callToActionSecondary.url }}
-    {{- $cfpLabel := or $event.callToActionSecondary.label (cond $isEn "Submit a talk on Sessionize" "Enviar charla en Sessionize") }}
+    {{- $eventTz := or $event.timeZone "America/Santo_Domingo" }}
+    {{- $eventTzLabel := or $event.timeZoneLabel "UTC-4 (AST)" }}
     {{- $speakersPageUrl := cond $isEn ("en/speakers/" | relURL) ("speakers/" | relURL) }}
 
     {{- $sessionize := partial "sessionize-api/view-all.html" (dict "sessionizeId" $event.sessionizeId) }}
     {{- $speakers := or $sessionize.speakers (slice) }}
     {{- $rawSessions := or $sessionize.sessions (slice) }}
+    {{- $rooms := or $sessionize.rooms (slice) }}
+    {{- $hasMultipleRooms := gt (len $rooms) 1 }}
 
     {{- $speakersById := dict }}
     {{- range $sp := $speakers }}
@@ -18,7 +20,7 @@
     {{- end }}
 
     {{- $roomsById := dict }}
-    {{- range $rm := (or $sessionize.rooms (slice)) }}
+    {{- range $rm := $rooms }}
         {{- $roomsById = merge $roomsById (dict (string $rm.id) $rm.name) }}
     {{- end }}
 
@@ -29,18 +31,37 @@
         {{- end }}
     {{- end }}
 
-    {{- $approvedSessions := slice }}
-    {{- $esSessions := slice }}
-    {{- $enSessions := slice }}
+    {{- $scheduledSessions := slice }}
+    {{- $unscheduledSessions := slice }}
     {{- range $sess := $rawSessions }}
         {{- if not $sess.isServiceSession }}
-            {{- $approvedSessions = $approvedSessions | append $sess }}
-            {{- $tr := partial "session-track.html" (dict "session" $sess "roomsById" $roomsById "categoriesById" $categoriesById) }}
-            {{- if eq $tr "es" }}
-                {{- $esSessions = $esSessions | append $sess }}
+            {{- if $sess.startsAt }}
+                {{- $scheduledSessions = $scheduledSessions | append $sess }}
             {{- else }}
-                {{- $enSessions = $enSessions | append $sess }}
+                {{- $unscheduledSessions = $unscheduledSessions | append $sess }}
             {{- end }}
+        {{- end }}
+    {{- end }}
+    {{- $scheduledSessions = sort $scheduledSessions "startsAt" "asc" }}
+    {{- $approvedSessions := $scheduledSessions | append $unscheduledSessions }}
+
+    {{- $esCount := 0 }}
+    {{- $enCount := 0 }}
+    {{- range $sess := $approvedSessions }}
+        {{- $lang := partial "session-track.html" (dict "session" $sess "roomsById" $roomsById "categoriesById" $categoriesById) }}
+        {{- if eq $lang "es" }}
+            {{- $esCount = add $esCount 1 }}
+        {{- else }}
+            {{- $enCount = add $enCount 1 }}
+        {{- end }}
+    {{- end }}
+
+    {{- $timeWindow := "" }}
+    {{- if gt (len $scheduledSessions) 0 }}
+        {{- $first := index $scheduledSessions 0 }}
+        {{- $last := index $scheduledSessions (sub (len $scheduledSessions) 1) }}
+        {{- if and $first.startsAt $last.endsAt }}
+            {{- $timeWindow = printf "%s – %s (%s)" (($first.startsAt | time.AsTime).Format "15:04") (($last.endsAt | time.AsTime).Format "15:04") $eventTzLabel }}
         {{- end }}
     {{- end }}
 
@@ -49,19 +70,19 @@
         <div class="dc-container">
             <div class="subpage-hero__inner">
                 <div class="hero-pill">
-                    <span class="hero-pill__badge">{{ if $isEn }}2 SIMULTANEOUS TRACKS{{ else }}2 TRACKS SIMULTÁNEOS{{ end }}</span>
-                    <span class="hero-pill__text">{{ if $isEn }}ESPAÑOL &amp; ENGLISH · {{ $event.title }}{{ else }}ESPAÑOL &amp; ENGLISH · {{ $event.title }}{{ end }}</span>
+                    <span class="hero-pill__badge">{{ if $isEn }}OFFICIAL SCHEDULE{{ else }}AGENDA OFICIAL{{ end }}</span>
+                    <span class="hero-pill__text">{{ if ne $timeWindow "" }}{{ $timeWindow }}{{ else }}{{ $event.title }} · 2026{{ end }}</span>
                 </div>
 
                 <h1 class="subpage-hero__heading">{{ if $isEn }}Schedule &amp; Talks{{ else }}Agenda &amp; Charlas{{ end }}</h1>
 
                 <p class="subpage-hero__intro">
                     {{- if $isEn }}
-                        Two simultaneous tracks—<strong>Track 01 in Spanish</strong> and <strong>Track 02 in English</strong>—featuring
-                        live architecture deep dives, workshops, and demos on <strong>{{ $dateLabel }}</strong>.
+                        <strong>{{ len $approvedSessions }} live technical sessions</strong> in Spanish and English with
+                        Q&amp;A between talks on <strong>{{ $dateLabel }}</strong>, synced directly from Sessionize.
                     {{- else }}
-                        Dos tracks en paralelo —<strong>Track 01 en Español</strong> y <strong>Track 02 en Inglés</strong>— con
-                        sesiones técnicas, talleres y demostraciones en vivo para el <strong>{{ $dateLabel }}</strong>.
+                        <strong>{{ len $approvedSessions }} sesiones técnicas en vivo</strong> en Español e Inglés con
+                        espacios de Q&amp;A entre charlas para el <strong>{{ $dateLabel }}</strong>, sincronizada directamente desde Sessionize.
                     {{- end }}
                 </p>
 
@@ -74,7 +95,7 @@
                             <circle cx="12" cy="14" r="1.25" fill="currentColor"/>
                             <circle cx="15.5" cy="14" r="1.25" fill="currentColor"/>
                         </svg>
-                        <span>{{ $dateLabel }}</span>
+                        <span>{{ $dateLabel }}{{ if ne $timeWindow "" }} · {{ $timeWindow }}{{ end }}</span>
                     </span>
                     <span class="hero-meta__online">
                         <span class="hero-meta__online-dot" aria-hidden="true"></span>
@@ -106,22 +127,29 @@
         </div>
     </section>
 
-    <!-- Schedule / Agenda 2-Track Hybrid Section -->
-    <section id="schedule-section" class="schedule-section section">
+    <!-- Chronological Schedule Section (Synced from Sessionize) -->
+    <section
+        id="schedule-section"
+        class="schedule-section section"
+        data-event-tz="{{ $eventTz }}"
+        data-event-tz-label="{{ $eventTzLabel }}"
+        data-locale="{{ if $isEn }}en-US{{ else }}es-419{{ end }}"
+        data-local-prefix="{{ if $isEn }}Your time:{{ else }}Tu hora:{{ end }}"
+    >
         <div class="dc-container">
             {{- if gt (len $approvedSessions) 0 }}
-                <!-- Interactive Track Switcher Bar -->
-                <div class="tracks-toolbar">
-                    <div class="tracks-switcher" role="tablist" aria-label="{{ if $isEn }}Filter schedule by language track{{ else }}Filtrar agenda por track de idioma{{ end }}">
+                <!-- Interactive Language Filter & Timezone Note -->
+                <div class="tracks-toolbar schedule-toolbar">
+                    <div class="tracks-switcher" role="tablist" aria-label="{{ if $isEn }}Filter schedule by talk language{{ else }}Filtrar agenda por idioma de la charla{{ end }}">
                         <button
                             type="button"
                             class="tracks-switcher__btn is-active"
                             role="tab"
                             aria-selected="true"
-                            data-track-filter="all"
+                            data-lang-filter="all"
                         >
                             <span class="tracks-switcher__dot tracks-switcher__dot--dual" aria-hidden="true"></span>
-                            <span>{{ if $isEn }}Both Simultaneous Tracks{{ else }}Ambos Tracks Simultáneos{{ end }}</span>
+                            <span>{{ if $isEn }}Full Schedule{{ else }}Agenda Completa{{ end }}</span>
                             <span class="tracks-switcher__count">{{ len $approvedSessions }}</span>
                         </button>
 
@@ -130,11 +158,11 @@
                             class="tracks-switcher__btn"
                             role="tab"
                             aria-selected="false"
-                            data-track-filter="es"
+                            data-lang-filter="es"
                         >
                             <span class="tracks-switcher__dot tracks-switcher__dot--es" aria-hidden="true"></span>
-                            <span>{{ if $isEn }}Track 01 · Español{{ else }}Track 01 · Español{{ end }}</span>
-                            <span class="tracks-switcher__count">{{ len $esSessions }}</span>
+                            <span>Español</span>
+                            <span class="tracks-switcher__count">{{ $esCount }}</span>
                         </button>
 
                         <button
@@ -142,259 +170,226 @@
                             class="tracks-switcher__btn"
                             role="tab"
                             aria-selected="false"
-                            data-track-filter="en"
+                            data-lang-filter="en"
                         >
                             <span class="tracks-switcher__dot tracks-switcher__dot--en" aria-hidden="true"></span>
-                            <span>{{ if $isEn }}Track 02 · English{{ else }}Track 02 · English{{ end }}</span>
-                            <span class="tracks-switcher__count">{{ len $enSessions }}</span>
+                            <span>English</span>
+                            <span class="tracks-switcher__count">{{ $enCount }}</span>
                         </button>
                     </div>
+
+                    <p class="schedule-tz-note" data-tz-banner>
+                        {{- if $isEn }}
+                            Event time zone: <strong>{{ $eventTzLabel }}</strong>
+                        {{- else }}
+                            Zona horaria oficial: <strong>{{ $eventTzLabel }}</strong>
+                        {{- end }}
+                    </p>
                 </div>
 
-                <!-- 2-Column Simultaneous Tracks Board -->
-                <div class="tracks-board" data-active-track="all">
-                    <!-- TRACK 01: ESPAÑOL -->
-                    <div class="track-column track-column--es" data-track-col="es">
-                        <header class="track-column__header track-column__header--es">
-                            <div class="track-column__header-top">
-                                <span class="track-column__badge track-column__badge--es">
-                                    <span class="track-column__badge-dot" aria-hidden="true"></span>
-                                    <span>TRACK 01 · ESPAÑOL</span>
-                                </span>
-                                <span class="track-column__count">
-                                    {{ len $esSessions }} {{ if eq (len $esSessions) 1 }}{{ if $isEn }}session{{ else }}charla{{ end }}{{ else }}{{ if $isEn }}sessions{{ else }}charlas{{ end }}{{ end }}
-                                </span>
-                            </div>
-                            <h2 class="track-column__title">
-                                {{ if $isEn }}Spanish Track (Comunidad LATAM){{ else }}Track en Español (Comunidad LATAM){{ end }}
-                            </h2>
-                            <p class="track-column__desc">
-                                {{- if $isEn }}
-                                    Sessions, live demos, and architectural deep dives delivered entirely in Spanish.
+                <!-- Chronological Timeline -->
+                <div class="schedule-tab-content" role="list">
+                    {{- $totalSessions := len $approvedSessions }}
+                    {{- range $idx, $sess := $approvedSessions }}
+                        {{- $lang := partial "session-track.html" (dict "session" $sess "roomsById" $roomsById "categoriesById" $categoriesById) }}
+                        {{- $isLast := eq (add $idx 1) $totalSessions }}
+                        <article
+                            id="session-{{ $sess.id }}"
+                            class="item item--{{ $lang }}"
+                            role="listitem"
+                            data-session-lang="{{ $lang }}"
+                        >
+                            <div class="meta">
+                                {{- if and $sess.startsAt $sess.endsAt }}
+                                    {{- $startTime := $sess.startsAt | time.AsTime }}
+                                    {{- $endTime := $sess.endsAt | time.AsTime }}
+                                    <div class="time" data-start="{{ $sess.startsAt }}" data-end="{{ $sess.endsAt }}">
+                                        <time datetime="{{ $sess.startsAt }}">{{ $startTime.Format "15:04" }}</time>
+                                        –
+                                        <time datetime="{{ $sess.endsAt }}">{{ $endTime.Format "15:04" }}</time>
+                                    </div>
+                                    <div class="schedule-local-time" data-local-time hidden></div>
                                 {{- else }}
-                                    Sesiones técnicas, demostraciones en vivo y arquitecturas de agentes impartidas íntegramente en español.
+                                    <div class="time">{{ $dateLabel }}</div>
                                 {{- end }}
-                            </p>
-                        </header>
 
-                        {{- if gt (len $esSessions) 0 }}
-                            <div class="track-sessions-list" role="list">
-                                {{- range $sess := $esSessions }}
-                                    <article id="session-{{ $sess.id }}" class="track-session-card track-session-card--es" role="listitem">
-                                        <div class="track-session-card__meta">
-                                            <span class="slot-tag slot-tag--orange">
-                                                {{- if and $sess.startsAt $sess.endsAt -}}
-                                                    {{ ($sess.startsAt | time.AsTime).Format "15:04" }} – {{ ($sess.endsAt | time.AsTime).Format "15:04" }}
-                                                {{- else -}}
-                                                    {{ $dateLabel }}
-                                                {{- end -}}
-                                            </span>
-                                            <span class="slot-tag slot-tag--ink">Track 01 · Español</span>
+                                <div class="schedule-meta-tags">
+                                    {{- if eq $lang "es" }}
+                                        <span class="slot-tag slot-tag--orange">Español</span>
+                                    {{- else }}
+                                        <span class="slot-tag slot-tag--blue">English</span>
+                                    {{- end }}
+                                    {{- if not $isLast }}
+                                        <span class="slot-tag slot-tag--ink">+ 5m Q&amp;A</span>
+                                    {{- end }}
+                                </div>
+                            </div>
+
+                            <div class="content content--{{ $lang }}">
+                                {{- if or $hasMultipleRooms (gt (len (or $sess.categoryItems (slice))) 0) }}
+                                    <div class="session-tags">
+                                        {{- if $hasMultipleRooms }}
                                             {{- with index $roomsById (string $sess.roomId) }}
                                                 <span class="slot-tag slot-tag--blue">{{ . }}</span>
                                             {{- end }}
-                                            {{- range $cid := (or $sess.categoryItems (slice)) }}
-                                                {{- with index $categoriesById (string $cid) }}
-                                                    <span class="slot-tag slot-tag--ink">{{ . }}</span>
+                                        {{- end }}
+                                        {{- range $cid := (or $sess.categoryItems (slice)) }}
+                                            {{- with index $categoriesById (string $cid) }}
+                                                <span class="slot-tag slot-tag--ink">{{ . }}</span>
+                                            {{- end }}
+                                        {{- end }}
+                                    </div>
+                                {{- end }}
+
+                                <h2 class="title">{{ $sess.title }}</h2>
+
+                                {{- with $sess.description }}
+                                    <p class="desc">{{ . }}</p>
+                                {{- end }}
+
+                                {{- $callUrl := or $sess.liveUrl (index (or $event.sessionCallLinks dict) (string $sess.id)) $event.defaultCallUrl "#schedule-section" }}
+                                <div class="session-footer">
+                                    {{- with $sess.speakers }}
+                                        <div class="session-speakers">
+                                            {{- range $spId := . }}
+                                                {{- with index $speakersById (string $spId) }}
+                                                    {{- $cleanRole := strings.TrimSpace (or .tagLine "") }}
+                                                    <a class="session-speaker-chip session-speaker-chip--link" href="{{ printf "%s%s/" $speakersPageUrl (partial "speaker-slug.html" .) }}">
+                                                        {{- if .profilePicture }}
+                                                            <img
+                                                                class="session-speaker-chip__avatar"
+                                                                src="{{ .profilePicture }}"
+                                                                alt="{{ .fullName }}"
+                                                                width="32"
+                                                                height="32"
+                                                                loading="lazy"
+                                                            />
+                                                        {{- end }}
+                                                        <div class="session-speaker-chip__info">
+                                                            <strong class="session-speaker-chip__name">{{ .fullName }}</strong>
+                                                            {{- if and (ne $cleanRole "") (not (in (slice "n/a" "na" "-" "none") (lower $cleanRole))) }}
+                                                                <span class="session-speaker-chip__role">{{ $cleanRole }}</span>
+                                                            {{- end }}
+                                                        </div>
+                                                    </a>
                                                 {{- end }}
                                             {{- end }}
                                         </div>
+                                    {{- end }}
 
-                                        <h3 class="track-session-card__title">{{ $sess.title }}</h3>
-
-                                        {{- with $sess.description }}
-                                            <p class="track-session-card__desc">{{ . }}</p>
-                                        {{- end }}
-
-                                        {{- $callUrl := or $sess.liveUrl (index (or $event.sessionCallLinks dict) (string $sess.id)) $event.defaultCallUrl "#schedule-section" }}
-                                        <div class="session-footer">
-                                            {{- with $sess.speakers }}
-                                                <div class="session-speakers">
-                                                    {{- range $spId := . }}
-                                                        {{- with index $speakersById (string $spId) }}
-                                                            {{- $cleanRole := strings.TrimSpace (or .tagLine "") }}
-                                                            <a class="session-speaker-chip session-speaker-chip--link" href="{{ printf "%s%s/" $speakersPageUrl (partial "speaker-slug.html" .) }}">
-                                                                {{- if .profilePicture }}
-                                                                    <img
-                                                                        class="session-speaker-chip__avatar"
-                                                                        src="{{ .profilePicture }}"
-                                                                        alt="{{ .fullName }}"
-                                                                        width="32"
-                                                                        height="32"
-                                                                        loading="lazy"
-                                                                    />
-                                                                {{- end }}
-                                                                <div class="session-speaker-chip__info">
-                                                                    <strong class="session-speaker-chip__name">{{ .fullName }}</strong>
-                                                                    {{- if and (ne $cleanRole "") (not (in (slice "n/a" "na" "-" "none") (lower $cleanRole))) }}
-                                                                        <span class="session-speaker-chip__role">{{ $cleanRole }}</span>
-                                                                    {{- end }}
-                                                                </div>
-                                                            </a>
-                                                        {{- end }}
-                                                    {{- end }}
-                                                </div>
-                                            {{- end }}
-
-                                            <a
-                                                class="session-join-btn"
-                                                href="{{ $callUrl }}"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                <svg class="session-join-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <polygon points="23 7 16 12 23 17 23 7"/>
-                                                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-                                                </svg>
-                                                <span>{{ if $isEn }}Register / Join Call{{ else }}Inscribirse / Entrar a la llamada{{ end }}</span>
-                                                <span aria-hidden="true">↗</span>
-                                            </a>
-                                        </div>
-                                    </article>
-                                {{- end }}
+                                    <a
+                                        class="session-join-btn"
+                                        href="{{ $callUrl }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <svg class="session-join-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polygon points="23 7 16 12 23 17 23 7"/>
+                                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                                        </svg>
+                                        <span>{{ if $isEn }}Register / Join Call{{ else }}Inscribirse / Entrar a la llamada{{ end }}</span>
+                                        <span aria-hidden="true">↗</span>
+                                    </a>
+                                </div>
                             </div>
-                        {{- else }}
-                            <div class="track-empty-card">
-                                <p>{{ if $isEn }}New Spanish track sessions will be published soon.{{ else }}Próximamente se publicarán más charlas confirmadas en el Track en Español.{{ end }}</p>
-                            </div>
-                        {{- end }}
-                    </div>
-
-                    <!-- TRACK 02: ENGLISH -->
-                    <div class="track-column track-column--en" data-track-col="en">
-                        <header class="track-column__header track-column__header--en">
-                            <div class="track-column__header-top">
-                                <span class="track-column__badge track-column__badge--en">
-                                    <span class="track-column__badge-dot" aria-hidden="true"></span>
-                                    <span>TRACK 02 · ENGLISH</span>
-                                </span>
-                                <span class="track-column__count">
-                                    {{ len $enSessions }} {{ if eq (len $enSessions) 1 }}{{ if $isEn }}session{{ else }}charla{{ end }}{{ else }}{{ if $isEn }}sessions{{ else }}charlas{{ end }}{{ end }}
-                                </span>
-                            </div>
-                            <h2 class="track-column__title">
-                                {{ if $isEn }}English Track (Global Speakers){{ else }}Track en Inglés (Global Speakers){{ end }}
-                            </h2>
-                            <p class="track-column__desc">
-                                {{- if $isEn }}
-                                    Technical talks, hands-on workshops, and production case studies delivered in English.
-                                {{- else }}
-                                    Charlas técnicas, talleres prácticos y casos en producción impartidos en inglés por referentes globales.
-                                {{- end }}
-                            </p>
-                        </header>
-
-                        {{- if gt (len $enSessions) 0 }}
-                            <div class="track-sessions-list" role="list">
-                                {{- range $sess := $enSessions }}
-                                    <article id="session-{{ $sess.id }}" class="track-session-card track-session-card--en" role="listitem">
-                                        <div class="track-session-card__meta">
-                                            <span class="slot-tag slot-tag--blue">
-                                                {{- if and $sess.startsAt $sess.endsAt -}}
-                                                    {{ ($sess.startsAt | time.AsTime).Format "15:04" }} – {{ ($sess.endsAt | time.AsTime).Format "15:04" }}
-                                                {{- else -}}
-                                                    {{ $dateLabel }}
-                                                {{- end -}}
-                                            </span>
-                                            <span class="slot-tag slot-tag--ink">Track 02 · English</span>
-                                            {{- with index $roomsById (string $sess.roomId) }}
-                                                <span class="slot-tag slot-tag--orange">{{ . }}</span>
-                                            {{- end }}
-                                            {{- range $cid := (or $sess.categoryItems (slice)) }}
-                                                {{- with index $categoriesById (string $cid) }}
-                                                    <span class="slot-tag slot-tag--ink">{{ . }}</span>
-                                                {{- end }}
-                                            {{- end }}
-                                        </div>
-
-                                        <h3 class="track-session-card__title">{{ $sess.title }}</h3>
-
-                                        {{- with $sess.description }}
-                                            <p class="track-session-card__desc">{{ . }}</p>
-                                        {{- end }}
-
-                                        {{- $callUrl := or $sess.liveUrl (index (or $event.sessionCallLinks dict) (string $sess.id)) $event.defaultCallUrl "#schedule-section" }}
-                                        <div class="session-footer">
-                                            {{- with $sess.speakers }}
-                                                <div class="session-speakers">
-                                                    {{- range $spId := . }}
-                                                        {{- with index $speakersById (string $spId) }}
-                                                            {{- $cleanRole := strings.TrimSpace (or .tagLine "") }}
-                                                            <a class="session-speaker-chip session-speaker-chip--link" href="{{ printf "%s%s/" $speakersPageUrl (partial "speaker-slug.html" .) }}">
-                                                                {{- if .profilePicture }}
-                                                                    <img
-                                                                        class="session-speaker-chip__avatar"
-                                                                        src="{{ .profilePicture }}"
-                                                                        alt="{{ .fullName }}"
-                                                                        width="32"
-                                                                        height="32"
-                                                                        loading="lazy"
-                                                                    />
-                                                                {{- end }}
-                                                                <div class="session-speaker-chip__info">
-                                                                    <strong class="session-speaker-chip__name">{{ .fullName }}</strong>
-                                                                    {{- if and (ne $cleanRole "") (not (in (slice "n/a" "na" "-" "none") (lower $cleanRole))) }}
-                                                                        <span class="session-speaker-chip__role">{{ $cleanRole }}</span>
-                                                                    {{- end }}
-                                                                </div>
-                                                            </a>
-                                                        {{- end }}
-                                                    {{- end }}
-                                                </div>
-                                            {{- end }}
-
-                                            <a
-                                                class="session-join-btn"
-                                                href="{{ $callUrl }}"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                <svg class="session-join-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <polygon points="23 7 16 12 23 17 23 7"/>
-                                                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-                                                </svg>
-                                                <span>{{ if $isEn }}Register / Join Call{{ else }}Inscribirse / Entrar a la llamada{{ end }}</span>
-                                                <span aria-hidden="true">↗</span>
-                                            </a>
-                                        </div>
-                                    </article>
-                                {{- end }}
-                            </div>
-                        {{- else }}
-                            <div class="track-empty-card">
-                                <p>{{ if $isEn }}New English track sessions will be published soon.{{ else }}Próximamente se publicarán más charlas confirmadas en el Track en Inglés.{{ end }}</p>
-                            </div>
-                        {{- end }}
-                    </div>
+                        </article>
+                    {{- end }}
                 </div>
 
                 <script>
                     (function () {
-                        const board = document.querySelector('.tracks-board');
-                        const buttons = document.querySelectorAll('[data-track-filter]');
-                        if (!board || !buttons.length) return;
+                        const section = document.getElementById('schedule-section');
+                        if (!section) return;
 
-                        function setTrack(track) {
-                            board.setAttribute('data-active-track', track);
+                        // 1. Language filter tabs
+                        const buttons = section.querySelectorAll('[data-lang-filter]');
+                        const items = section.querySelectorAll('[data-session-lang]');
+
+                        function setLangFilter(lang) {
                             buttons.forEach(function (btn) {
-                                const isMatch = btn.getAttribute('data-track-filter') === track;
+                                const isMatch = btn.getAttribute('data-lang-filter') === lang;
                                 btn.classList.toggle('is-active', isMatch);
                                 btn.setAttribute('aria-selected', String(isMatch));
+                            });
+                            items.forEach(function (item) {
+                                const visible = lang === 'all' || item.getAttribute('data-session-lang') === lang;
+                                item.classList.toggle('schedule-item--hidden', !visible);
                             });
                         }
 
                         buttons.forEach(function (btn) {
                             btn.addEventListener('click', function () {
-                                setTrack(btn.getAttribute('data-track-filter') || 'all');
+                                setLangFilter(btn.getAttribute('data-lang-filter') || 'all');
                             });
                         });
 
                         if (window.location.hash && window.location.hash.startsWith('#session-')) {
-                            const target = document.querySelector(window.location.hash);
-                            if (target) {
-                                setTrack('all');
+                            if (document.querySelector(window.location.hash)) {
+                                setLangFilter('all');
                             }
                         }
+
+                        // 2. Local time-zone conversion using Temporal.ZonedDateTime (with polyfill fallback)
+                        const eventTz = section.dataset.eventTz || 'America/Santo_Domingo';
+                        const locale = section.dataset.locale || 'es-419';
+                        const localPrefix = section.dataset.localPrefix || 'Tu hora:';
+                        const viewerTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+                        if (!viewerTz || viewerTz === eventTz) return;
+
+                        function renderLocalTimes() {
+                            const fmtOpts = { hour: '2-digit', minute: '2-digit', hour12: false };
+                            let convertedAny = false;
+
+                            section.querySelectorAll('.time[data-start][data-end]').forEach(function (timeEl) {
+                                const startRaw = timeEl.dataset.start;
+                                const endRaw = timeEl.dataset.end;
+                                const localEl = timeEl.parentElement && timeEl.parentElement.querySelector('[data-local-time]');
+                                if (!startRaw || !endRaw || !localEl) return;
+
+                                try {
+                                    const startZdt = globalThis.Temporal.ZonedDateTime.from(
+                                        startRaw + '[' + eventTz + ']',
+                                        { disambiguation: 'compatible' }
+                                    ).withTimeZone(viewerTz);
+                                    const endZdt = globalThis.Temporal.ZonedDateTime.from(
+                                        endRaw + '[' + eventTz + ']',
+                                        { disambiguation: 'compatible' }
+                                    ).withTimeZone(viewerTz);
+
+                                    const startStr = startZdt.toLocaleString(locale, fmtOpts);
+                                    const endStr = endZdt.toLocaleString(locale, fmtOpts);
+                                    localEl.textContent = localPrefix + ' ' + startStr + ' – ' + endStr;
+                                    localEl.hidden = false;
+                                    convertedAny = true;
+                                } catch (e) {
+                                    // Keep official event time visible if conversion fails
+                                }
+                            });
+
+                            if (convertedAny) {
+                                const banner = section.querySelector('[data-tz-banner]');
+                                if (banner) {
+                                    const sep = document.createTextNode(' · ');
+                                    const localSpan = document.createElement('span');
+                                    localSpan.textContent = localPrefix + ' ' + viewerTz.replace(/_/g, ' ');
+                                    banner.appendChild(sep);
+                                    banner.appendChild(localSpan);
+                                }
+                            }
+                        }
+
+                        (async function () {
+                            try {
+                                if (typeof globalThis.Temporal === 'undefined') {
+                                    const mod = await import('https://esm.sh/temporal-polyfill');
+                                    globalThis.Temporal = mod.Temporal;
+                                }
+                                renderLocalTimes();
+                            } catch (e) {
+                                // Gracefully keep official UTC-4 times if offline or blocked
+                            }
+                        })();
                     })();
                 </script>
             {{- else }}

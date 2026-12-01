@@ -1,8 +1,17 @@
 {{- $sess := .session -}}
 {{- $roomsById := or .roomsById dict -}}
 {{- $categoriesById := or .categoriesById dict -}}
+{{- $overrides := or site.Params.themes.event.sessionLanguages dict -}}
 {{- $track := "" -}}
 
+{{- with index $overrides (string $sess.id) -}}
+    {{- $ov := lower . -}}
+    {{- if or (eq $ov "es") (eq $ov "en") -}}
+        {{- $track = $ov -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if eq $track "" -}}
 {{- with index $roomsById (string $sess.roomId) -}}
     {{- $rn := lower . -}}
     {{- if or (in $rn "english") (in $rn "inglés") (in $rn "ingles") (in $rn "track 2") (in $rn "track 02") (eq $rn "en") -}}
@@ -10,6 +19,7 @@
     {{- else if or (in $rn "español") (in $rn "espanol") (in $rn "spanish") (in $rn "track 1") (in $rn "track 01") (eq $rn "es") -}}
         {{- $track = "es" -}}
     {{- end -}}
+{{- end -}}
 {{- end -}}
 
 {{- if eq $track "" -}}
