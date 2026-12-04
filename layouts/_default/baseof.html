@@ -74,7 +74,39 @@
             {{- if eq .Language.Lang "es" }}{{- $esUrl = .RelPermalink }}{{- end }}
             {{- if eq .Language.Lang "en" }}{{- $enUrl = .RelPermalink }}{{- end }}
         {{- end }}
+        {{- $liveEventUrl := or .Site.Params.themes.event.defaultCallUrl .Site.Params.themes.event.callToAction.other.url "#" }}
         <header id="header" class="header fixed-top">
+            <a
+                class="live-event-banner"
+                href="{{ $liveEventUrl }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="{{ if $isEn }}Join AI Agents Day 2026 live on Microsoft Teams{{ else }}Entrar a AI Agents Day 2026 en vivo en Microsoft Teams{{ end }}"
+            >
+                <div class="dc-container live-event-banner__inner">
+                    <div class="live-event-banner__info">
+                        <span class="live-event-banner__badge">
+                            <span class="live-event-banner__pulse" aria-hidden="true"></span>
+                            <span>{{ if $isEn }}LIVE NOW{{ else }}EN VIVO AHORA{{ end }}</span>
+                        </span>
+                        <span class="live-event-banner__text">
+                            {{- if $isEn }}
+                                <strong>AI Agents Day 2026</strong> is live right now — click here to join on Microsoft Teams!
+                            {{- else }}
+                                ¡<strong>AI Agents Day 2026</strong> está en vivo ahora — haz clic aquí para entrar en Microsoft Teams!
+                            {{- end }}
+                        </span>
+                    </div>
+                    <span class="live-event-banner__cta">
+                        <svg class="live-event-banner__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="23 7 16 12 23 17 23 7"/>
+                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                        </svg>
+                        <span>{{ if $isEn }}Join Event on Teams{{ else }}Entrar al evento en Teams{{ end }}</span>
+                        <span aria-hidden="true">↗</span>
+                    </span>
+                </div>
+            </a>
             <div class="branding">
                 <div class="dc-container">
                     <nav class="main-nav navbar" aria-label="{{ if $isEn }}Main navigation{{ else }}Navegación principal{{ end }}">
