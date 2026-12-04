@@ -193,6 +193,20 @@ li {
     line-height: 1.35;
 }
 
+.live-event-banner__creds {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.18rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background-color: rgba(20, 22, 21, 0.14);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+}
+
 .live-event-banner__cta {
     display: inline-flex;
     align-items: center;

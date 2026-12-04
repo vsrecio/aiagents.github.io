@@ -74,7 +74,9 @@
             {{- if eq .Language.Lang "es" }}{{- $esUrl = .RelPermalink }}{{- end }}
             {{- if eq .Language.Lang "en" }}{{- $enUrl = .RelPermalink }}{{- end }}
         {{- end }}
-        {{- $liveEventUrl := or .Site.Params.themes.event.defaultCallUrl .Site.Params.themes.event.callToAction.other.url "#" }}
+        {{- $liveEventUrl := or .Site.Params.themes.event.liveMeetingUrl .Site.Params.themes.event.defaultCallUrl .Site.Params.themes.event.callToAction.other.url "#" }}
+        {{- $liveMeetingId := .Site.Params.themes.event.liveMeetingId }}
+        {{- $liveMeetingPasscode := .Site.Params.themes.event.liveMeetingPasscode }}
         <header id="header" class="header fixed-top">
             <a
                 class="live-event-banner"
@@ -91,18 +93,25 @@
                         </span>
                         <span class="live-event-banner__text">
                             {{- if $isEn }}
-                                <strong>AI Agents Day 2026</strong> is live right now — click here to join on Microsoft Teams!
+                                <strong>AI Agents Day 2026</strong> on Microsoft Teams
                             {{- else }}
-                                ¡<strong>AI Agents Day 2026</strong> está en vivo ahora — haz clic aquí para entrar en Microsoft Teams!
+                                <strong>AI Agents Day 2026</strong> en Microsoft Teams
                             {{- end }}
                         </span>
+                        {{- if and $liveMeetingId $liveMeetingPasscode }}
+                            <span class="live-event-banner__creds">
+                                <span>ID: <strong>{{ $liveMeetingId }}</strong></span>
+                                <span aria-hidden="true">·</span>
+                                <span>{{ if $isEn }}Passcode{{ else }}Código{{ end }}: <strong>{{ $liveMeetingPasscode }}</strong></span>
+                            </span>
+                        {{- end }}
                     </div>
                     <span class="live-event-banner__cta">
                         <svg class="live-event-banner__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polygon points="23 7 16 12 23 17 23 7"/>
                             <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
                         </svg>
-                        <span>{{ if $isEn }}Join Event on Teams{{ else }}Entrar al evento en Teams{{ end }}</span>
+                        <span>{{ if $isEn }}Join Meeting Now{{ else }}Entrar a la reunión{{ end }}</span>
                         <span aria-hidden="true">↗</span>
                     </span>
                 </div>

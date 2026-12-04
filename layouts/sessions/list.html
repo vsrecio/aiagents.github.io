@@ -323,7 +323,7 @@
                                     <p class="desc">{{ . }}</p>
                                 {{- end }}
 
-                                {{- $callUrl := or $sess.liveUrl (index (or $event.sessionCallLinks dict) (string $sess.id)) $event.defaultCallUrl "#schedule-section" }}
+                                {{- $callUrl := or $event.liveMeetingUrl $sess.liveUrl (index (or $event.sessionCallLinks dict) (string $sess.id)) $event.defaultCallUrl "#schedule-section" }}
                                 <div class="session-footer">
                                     {{- with $sess.speakers }}
                                         <div class="session-speakers">

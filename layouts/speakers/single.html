@@ -173,7 +173,7 @@
                                             <p class="speaker-assigned-talk__desc">{{ . }}</p>
                                         {{- end }}
 
-                                        {{- $callUrl := or $sess.liveUrl (index (or $event.sessionCallLinks dict) (string $sess.id)) $event.defaultCallUrl "#speaker-profile-section" }}
+                                        {{- $callUrl := or $event.liveMeetingUrl $sess.liveUrl (index (or $event.sessionCallLinks dict) (string $sess.id)) $event.defaultCallUrl "#speaker-profile-section" }}
                                         <div class="speaker-assigned-talk__actions">
                                             <a
                                                 class="session-join-btn"
