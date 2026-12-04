@@ -135,12 +135,12 @@ params:
                 eventbrite:
                     eventId:
                 other:
-                    url: https://teams.microsoft.com/meet/2122554295842538?p=QAokEK7zVWnPGovFi4
+                    url: https://teams.microsoft.com/meet/2757667841787058?p=GRQ3efTkVb5X2OJydL
                 enableBanner: false
-            defaultCallUrl: https://teams.microsoft.com/meet/2122554295842538?p=QAokEK7zVWnPGovFi4
-            liveMeetingUrl: https://teams.microsoft.com/meet/2122554295842538?p=QAokEK7zVWnPGovFi4
-            liveMeetingId: '212 255 429 584 253 8'
-            liveMeetingPasscode: 4vf2bc7Y
+            defaultCallUrl: https://teams.microsoft.com/meet/2757667841787058?p=GRQ3efTkVb5X2OJydL
+            liveMeetingUrl: https://teams.microsoft.com/meet/2757667841787058?p=GRQ3efTkVb5X2OJydL
+            liveMeetingId: ''
+            liveMeetingPasscode: ''
             callToActionSecondary:
                 url: https://sessionize.com/ai-agents-day/
             socialLinks:
